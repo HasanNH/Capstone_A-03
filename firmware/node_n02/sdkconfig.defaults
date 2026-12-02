@@ -1,0 +1,31 @@
+# ---- umum A dan B ----
+CONFIG_IDF_TARGET="esp32s3"
+CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
+# Konsol lewat USB native, UART0 tidak dipakai (penting untuk varian B: GPIO43/44 dipakai I2C bus 2)
+CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
+CONFIG_ESP_CONSOLE_SECONDARY_NONE=y
+# Tick 1 ms: penundaan pendek (ADS1115 9 ms, SHT31 20 ms) harus benar-benar menunggu
+CONFIG_FREERTOS_HZ=1000
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=10240
+CONFIG_ESP_TASK_WDT_EN=y
+CONFIG_ESP_TASK_WDT_INIT=y
+CONFIG_ESP_TASK_WDT_TIMEOUT_S=30
+# Dua server NTP (default IDF 1)
+CONFIG_LWIP_SNTP_MAX_SERVERS=2
+# Bundle sertifikat untuk TLS ke EMQX (DigiCert Global Root CA ada di daftar umum)
+CONFIG_MBEDTLS_CERTIFICATE_BUNDLE=y
+CONFIG_MBEDTLS_CERTIFICATE_BUNDLE_DEFAULT_CMN=y
+# Tanggal sertifikat tidak dicek (default IDF): TLS tidak bergantung jam (spesifikasi 7.3)
+# CONFIG_MBEDTLS_HAVE_TIME_DATE is not set
+CONFIG_ESP_WIFI_ENTERPRISE_SUPPORT=y
+# Nama file panjang (default IDF v6 juga heap). Folder seperti IRCMD/PANASONIC (9 huruf) butuh ini
+CONFIG_FATFS_LFN_HEAP=y
+CONFIG_MQTT_PROTOCOL_311=y
+# Coredump ke partisi flash saat crash (v1.0.4). Baca dengan: idf.py coredump-info
+CONFIG_ESP_COREDUMP_ENABLE_TO_FLASH=y
+
+# ---- varian B ----
+# Kurangi keluaran bootloader (log ROM tetap keluar di GPIO43 sebelum firmware jalan, lihat uji T1-T4)
+CONFIG_BOOTLOADER_LOG_LEVEL_WARN=y

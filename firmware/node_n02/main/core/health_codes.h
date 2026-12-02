@@ -1,0 +1,103 @@
+/*
+ * health_codes.h - daftar kode error (X-macro). Sumber tunggal: KODE_ERROR.md v3.
+ * Format: X(ID, "E-KODE", tingkat_default, area_LED)
+ * Area LED = jumlah kedip merah saat FAIL: 3 SD, 4 sensor/I2C/ADC/IR, 5 jaringan, 6 config, 7 daya.
+ * Tidak ada include guard: file ini sengaja di-include berulang dengan definisi X berbeda.
+ */
+/* SYS */
+X(SYS_RESET_WDT,       "E-SYS-RESET-WDT",       LVL_WARN, 7)
+X(SYS_RESET_PANIC,     "E-SYS-RESET-PANIC",     LVL_WARN, 7)
+X(SYS_RESET_BROWNOUT,  "E-SYS-RESET-BROWNOUT",  LVL_FAIL, 7)
+X(SYS_SAFEMODE,        "E-SYS-SAFEMODE",        LVL_FAIL, 7)
+X(SYS_HEAP_LOW,        "E-SYS-HEAP-LOW",        LVL_WARN, 7)
+X(SYS_BOOTID_RESET,    "E-SYS-BOOTID-RESET",    LVL_WARN, 7)
+/* CFG */
+X(CFG_MISSING,         "E-CFG-MISSING",         LVL_WARN, 6)
+X(CFG_PARSE,           "E-CFG-PARSE",           LVL_FAIL, 6)
+X(CFG_HW_MISMATCH,     "E-CFG-HW-MISMATCH",     LVL_FAIL, 6)
+X(CFG_NODEID_DEFAULT,  "E-CFG-NODEID-DEFAULT",  LVL_WARN, 6)
+X(CFG_PLACEHOLDER,     "E-CFG-PLACEHOLDER",     LVL_WARN, 6)
+X(CFG_SECRET,          "E-CFG-SECRET",          LVL_FAIL, 6)
+X(CFG_SECRET_PLAIN,    "E-CFG-SECRET-PLAIN",    LVL_WARN, 6)
+X(CFG_SECRET_IMPORTED, "E-CFG-SECRET-IMPORTED", LVL_INFO, 6)
+X(CFG_SECRET_NODEL,    "E-CFG-SECRET-NODEL",    LVL_WARN, 6)   /* v1.0.5 */
+/* PWR */
+X(PWR_ADAPTER_LOST,    "E-PWR-ADAPTER-LOST",    LVL_WARN, 7)
+X(PWR_VH_LOW,          "E-PWR-VH-LOW",          LVL_WARN, 7)
+X(PWR_VH_HIGH,         "E-PWR-VH-HIGH",         LVL_WARN, 7)
+X(PWR_5VD_STUCK_ON,    "E-PWR-5VD-STUCK-ON",    LVL_FAIL, 7)
+X(PWR_MQ_STUCK_ON,     "E-PWR-MQ-STUCK-ON",     LVL_FAIL, 7)
+X(PWR_VMON_ABSENT,     "E-PWR-VMON-ABSENT",     LVL_INFO, 7)
+X(PWR_ADAPTER_UNKNOWN, "E-PWR-ADAPTER-UNKNOWN", LVL_WARN, 7)   /* v1.0.5, hanya event sekali (health_note) */
+/* SD */
+X(SD_MOUNT,            "E-SD-MOUNT",            LVL_FAIL, 3)
+X(SD_WRITE,            "E-SD-WRITE",            LVL_FAIL, 3)
+X(SD_SLOW,             "E-SD-SLOW",             LVL_WARN, 3)
+X(SD_LOW_SPACE,        "E-SD-LOW-SPACE",        LVL_WARN, 3)
+X(SD_TAIL_REPAIRED,    "E-SD-TAIL-REPAIRED",    LVL_INFO, 3)
+X(SD_BADLINE,          "E-SD-BADLINE",          LVL_WARN, 3)
+X(SD_PTR_RESET,        "E-SD-PTR-RESET",        LVL_WARN, 3)
+X(SD_RAMQ_DROP,        "E-SD-RAMQ-DROP",        LVL_FAIL, 3)
+/* I2C */
+X(I2C_BUS_STUCK,       "E-I2C-BUS-STUCK",       LVL_FAIL, 4)
+X(I2C_MUX_MISSING,     "E-I2C-MUX-MISSING",     LVL_FAIL, 4)
+X(I2C_UNKNOWN_DEV,     "E-I2C-UNKNOWN-DEV",     LVL_WARN, 4)
+X(I2C_ERR_RATE,        "E-I2C-ERR-RATE",        LVL_WARN, 4)
+X(I2C_RECOVER,         "E-I2C-RECOVER",         LVL_INFO, 4)
+X(I2C_BUS2_BOOT,       "E-I2C-BUS2-BOOT",       LVL_WARN, 4)
+/* SHT */
+X(SHT_MISSING,         "E-SHT-MISSING",         LVL_FAIL, 4)
+X(SHT_CRC,             "E-SHT-CRC",             LVL_WARN, 4)
+X(SHT_RANGE,           "E-SHT-RANGE",           LVL_WARN, 4)
+X(SHT_STUCK,           "E-SHT-STUCK",           LVL_WARN, 4)
+X(SHT_HEATER_ON,       "E-SHT-HEATER-ON",       LVL_WARN, 4)
+X(SHT_SPREAD,          "E-SHT-SPREAD",          LVL_WARN, 4)
+/* MQ, ADS, ADC */
+X(ADS_MISSING,         "E-ADS-MISSING",         LVL_FAIL, 4)
+X(ADC_CALI,            "E-ADC-CALI",            LVL_WARN, 4)
+X(MQ_NOPWR,            "E-MQ-NOPWR",            LVL_WARN, 4)
+X(MQ_CH_DEAD,          "E-MQ-CH-DEAD",          LVL_WARN, 4)
+X(MQ_SATURATED,        "E-MQ-SATURATED",        LVL_WARN, 4)
+X(MQ_NOISY,            "E-MQ-NOISY",            LVL_WARN, 4)
+X(MQ_WARMUP,           "E-MQ-WARMUP",           LVL_INFO, 4)
+/* TIME */
+X(TIME_NONE,           "E-TIME-NONE",           LVL_WARN, 5)
+X(TIME_NTP_TIMEOUT,    "E-TIME-NTP-TIMEOUT",    LVL_WARN, 5)
+X(TIME_HTTP,           "E-TIME-HTTP",           LVL_WARN, 5)
+X(TIME_STALE,          "E-TIME-STALE",          LVL_WARN, 5)
+X(TIME_JUMP,           "E-TIME-JUMP",           LVL_INFO, 5)
+/* WIFI */
+X(WIFI_NOSSID,         "E-WIFI-NOSSID",         LVL_INFO, 5)
+X(WIFI_NOTFOUND,       "E-WIFI-NOTFOUND",       LVL_FAIL, 5)
+X(WIFI_AUTH,           "E-WIFI-AUTH",           LVL_FAIL, 5)
+X(WIFI_EAP_FAIL,       "E-WIFI-EAP-FAIL",       LVL_FAIL, 5)
+X(WIFI_EAP_CA,         "E-WIFI-EAP-CA",         LVL_FAIL, 5)
+X(WIFI_EAP_NOVERIFY,   "E-WIFI-EAP-NOVERIFY",   LVL_WARN, 5)
+X(WIFI_CONNECT,        "E-WIFI-CONNECT",        LVL_FAIL, 5)
+X(WIFI_NOIP,           "E-WIFI-NOIP",           LVL_FAIL, 5)
+X(WIFI_SWITCH,         "E-WIFI-SWITCH",         LVL_INFO, 5)
+X(WIFI_EAP_PAUSE,      "E-WIFI-EAP-PAUSE",      LVL_WARN, 5)
+X(WIFI_PORTAL,         "E-WIFI-PORTAL",         LVL_FAIL, 5)
+X(WIFI_WEAK,           "E-WIFI-WEAK",           LVL_WARN, 5)
+X(WIFI_FLAP,           "E-WIFI-FLAP",           LVL_WARN, 5)
+/* MQTT */
+X(MQTT_DNS,            "E-MQTT-DNS",            LVL_FAIL, 5)
+X(MQTT_TCP,            "E-MQTT-TCP",            LVL_FAIL, 5)
+X(MQTT_TLS,            "E-MQTT-TLS",            LVL_FAIL, 5)
+X(MQTT_AUTH,           "E-MQTT-AUTH",           LVL_FAIL, 5)
+X(MQTT_PUBACK,         "E-MQTT-PUBACK",         LVL_WARN, 5)
+X(MQTT_BACKLOG,        "E-MQTT-BACKLOG",        LVL_WARN, 5)
+/* IR, GRILLE, ACT */
+X(IR_TX_FAIL,          "E-IR-TX-FAIL",          LVL_FAIL, 4)
+X(IR_RX_STUCK,         "E-IR-RX-STUCK",         LVL_WARN, 4)
+X(IR_LOOPBACK,         "E-IR-LOOPBACK",         LVL_WARN, 4)
+X(IR_CODE_MISSING,     "E-IR-CODE-MISSING",     LVL_WARN, 4)
+X(IR_BUF_FULL,         "E-IR-BUF-FULL",         LVL_WARN, 4)
+X(GRILLE_ABSENT,       "E-GRILLE-ABSENT",       LVL_WARN, 4)
+X(GRILLE_CONDENSE,     "E-GRILLE-CONDENSE",     LVL_INFO, 4)
+X(ACT_NOT_CONFIRMED,   "E-ACT-NOT-CONFIRMED",   LVL_WARN, 4)
+X(ACT_SERVO_NOPWR,     "E-ACT-SERVO-NOPWR",     LVL_WARN, 4)
+X(ACT_AIM_UNSET,       "E-ACT-AIM-UNSET",       LVL_WARN, 4)
+/* DATA */
+X(DATA_QUEUE_FULL,     "E-DATA-QUEUE-FULL",     LVL_FAIL, 3)
+X(DATA_SLOT_MISSED,    "E-DATA-SLOT-MISSED",    LVL_WARN, 3)

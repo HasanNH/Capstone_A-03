@@ -1,0 +1,220 @@
+Hasil uji host firmware v1.0.5 (27 Oktober 2026), gcc 13.3.0, Linux x86_64.
+Perintah: tools/uji_host/jalankan.sh <cJSON 1.7.19> <KARTU_SD_v1.0.5_A03/NODE_x/IRCMD> [a03fw v1.0.4 untuk pembanding]
+Stub di host TIDAK membuktikan perilaku FreeRTOS, esp-mqtt, RMT, FatFs, NVS, atau waktu nyata.
+
+================ varian A (dengan pembanding irraw.c v1.0.4) ================
+#### R0 + R1 (actuate.c)
+== R0: field tidak didukung ==
+cool 25 biasa                                  -> {"node":"N01","ac":"AC1","id":"r0a","ts":"2026-10-27T10:00:00Z","state":"sent_unverified","reason":"expect_none","ac_state":"commanded"}
+cool 25 + fan                                  -> {"node":"N01","ac":"AC1","id":"r0b","ts":"2026-10-27T10:00:00Z","state":"rejected","reason":"unsupported_field","field":"fan","ac_state":"commanded"}
+metadata source (di depan)                     -> {"node":"N01","ac":"AC2","id":"r0c","ts":"2026-10-27T10:00:00Z","state":"rejected","reason":"unsupported_field","field":"source","ac_state":"unknown"}
+off + swing_v                                  -> {"node":"N01","ac":"AC4","id":"r0d","ts":"2026-10-27T10:00:00Z","state":"rejected","reason":"unsupported_field","field":"swing_v","ac_state":"unknown"}
+kunci non-ASCII                                -> {"node":"N01","ac":"AC4","id":"r0e","ts":"2026-10-27T10:00:00Z","state":"rejected","reason":"unsupported_field","field":"kipas??","ac_state":"unknown"}
+kunci 36 karakter dipotong 24                  -> {"node":"N01","ac":"AC4","id":"r0f","ts":"2026-10-27T10:00:00Z","state":"rejected","reason":"unsupported_field","field":"abcdefghijklmnopqrstuvwx","ac_state":"unknown"}
+kunci berisi kutip dan backslash               -> {"node":"N01","ac":"AC4","id":"r0g","ts":"2026-10-27T10:00:00Z","state":"rejected","reason":"unsupported_field","field":"a\"b\\c","ac_state":"unknown"}
+kunci kosong                                   -> {"node":"N01","ac":"AC4","id":"r0h","ts":"2026-10-27T10:00:00Z","state":"rejected","reason":"unsupported_field","field":"","ac_state":"unknown"}
+id tidak sah + fan -> bad_id dulu              -> {"node":"N01","ac":"AC4","id":"bad id!","ts":"2026-10-27T10:00:00Z","state":"rejected","reason":"bad_id","ac_state":"unknown"}
+tanpa id + fan -> bad_format                   -> {"node":"N01","ac":"AC4","id":"","ts":"2026-10-27T10:00:00Z","state":"rejected","reason":"bad_format","ac_state":"unknown"}
+root array -> bad_format                       -> {"node":"N01","ac":"AC4","id":"","ts":"2026-10-27T10:00:00Z","state":"rejected","reason":"bad_format","ac_state":"unknown"}
+enam kunci lengkap (expect cool, tanpa grille) -> {"node":"N01","ac":"AC4","id":"r0j","ts":"2026-10-27T10:00:00Z","state":"sent_unverified","reason":"no_grille","ac_state":"commanded"}
+id yang tadi ditolak dipakai ulang -> duplicate -> {"node":"N01","ac":"AC4","id":"r0b","ts":"2026-10-27T10:00:00Z","state":"duplicate","prev":"rejected","ac_state":"commanded"}
+setpoint pecahan tetap bad_format              -> {"node":"N01","ac":"AC4","id":"r0k","ts":"2026-10-27T10:00:00Z","state":"rejected","reason":"bad_format","ac_state":"commanded"}
+Panasonic off tetap unsupported_state          -> {"node":"N01","ac":"AC1","id":"r0l","ts":"2026-10-27T10:00:00Z","state":"rejected","reason":"unsupported_state","ac_state":"commanded"}
+
+== R1: 12 perintah sekaligus, actuate belum sempat mengambil ==
+di antrean 8, ack queue_full lewat enqueue 4
+  enqueue: {"node":"N01","ac":"AC4","id":"q08","ts":"2026-10-27T10:00:00Z","state":"rejected","reason":"queue_full","ac_state":"commanded"}
+  enqueue: {"node":"N01","ac":"AC1","id":"q09","ts":"2026-10-27T10:00:00Z","state":"rejected","reason":"queue_full","ac_state":"commanded"}
+  enqueue: {"node":"N01","ac":"AC2","id":"q10","ts":"2026-10-27T10:00:00Z","state":"rejected","reason":"queue_full","ac_state":"unknown"}
+  enqueue: {"node":"N01","ac":"AC4","id":"q11","ts":"2026-10-27T10:00:00Z","state":"rejected","reason":"queue_full","ac_state":"commanded"}
+
+== R1: id queue_full dipakai ulang setelah antrean kosong -> diproses (tidak duplicate) ==
+q11 dikirim ulang                              -> {"node":"N01","ac":"AC2","id":"q11","ts":"2026-10-27T10:00:00Z","state":"sent_unverified","reason":"expect_none","ac_state":"commanded"}
+
+== R1: antrean penuh, id tidak sah / payload terlalu panjang ==
+  enqueue: {"node":"N01","ac":"AC1","id":"","ts":"2026-10-27T10:00:00Z","state":"rejected","reason":"queue_full","ac_state":"commanded"}
+  enqueue: {"node":"N01","ac":"AC2","id":"","ts":"2026-10-27T10:00:00Z","state":"rejected","reason":"queue_full","ac_state":"commanded"}
+
+HASIL: 39 lulus, 0 gagal
+
+#### R2 (secret.c)
+templat kartu (semua baris ber-#)            file=hilang | [E-CFG-SECRET-IMPORTED tidak ada kunci aktif]
+dua kunci benar (CRLF)                       file=hilang | [E-CFG-SECRET-IMPORTED wifi1_pass mqtt_pass]
+satu baris salah (wifi2 7 karakter)          file=ADA  | [E-CFG-SECRET baris 2: wifi2_pass harus 8 sampai 63 karakter. Tidak ada yang diimpor, file dibiarkan]
+kunci salah ketik                            file=ADA  | [E-CFG-SECRET baris 4: kunci mqtt_pas tidak dikenal. Tidak ada yang diimpor, file dibiarkan]
+password di posisi kunci                     file=ADA  | [E-CFG-SECRET baris 1: kunci (tidak sah) tidak dikenal. Tidak ada yang diimpor, file dibiarkan]
+kunci ganda                                  file=ADA  | [E-CFG-SECRET baris 2: kunci wifi1_pass sudah ditulis di baris 1. Tidak ada yang diimpor, file dibiarkan]
+tanpa tanda =                                file=ADA  | [E-CFG-SECRET baris 1: tidak ada tanda =. Tidak ada yang diimpor, file dibiarkan]
+nilai kosong = hapus kunci                   file=hilang | [E-CFG-SECRET-IMPORTED mqtt_pass]
+BOM + komentar 300 karakter + kunci          file=hilang | [E-CFG-SECRET-IMPORTED wifi2_pass]
+UTF-16 LE dari Notepad                       file=ADA  | [E-CFG-SECRET file berisi byte NUL (disimpan sebagai UTF-16/Unicode?), simpan ulang sebagai UTF-8 atau ANSI. Tidak ada yang diimpor, file dibiarkan]
+file berisi nol semua (sisa NODEL)           file=hilang | [E-CFG-SECRET-IMPORTED tidak ada kunci aktif]
+file 5000 byte                               file=ADA  | [E-CFG-SECRET file lebih dari 4096 byte. Tidak ada yang diimpor, file dibiarkan]
+eap_pass 64 karakter                         file=ADA  | [E-CFG-SECRET baris 1: eap_pass harus 1 sampai 63 karakter. Tidak ada yang diimpor, file dibiarkan]
+mqtt_pass 95 karakter                        file=hilang | [E-CFG-SECRET-IMPORTED mqtt_pass]
+mqtt_pass 96 karakter                        file=ADA  | [E-CFG-SECRET baris 1: mqtt_pass harus 1 sampai 95 karakter. Tidak ada yang diimpor, file dibiarkan]
+file read-only (r+ dan remove gagal)         file=ADA  | [E-CFG-SECRET-IMPORTED wifi1_pass] [E-CFG-SECRET-NODEL remove gagal, errno 13 (Permission denied), isi TIDAK bisa ditimpa (atribut read-only?)]
+remove gagal, isi bisa ditimpa               file=ADA  | [E-CFG-SECRET-IMPORTED wifi1_pass] [E-CFG-SECRET-NODEL remove gagal, errno 13 (Permission denied), isi sudah ditimpa nol]
+boot berikutnya (file nol tersisa)           file=hilang | [E-CFG-SECRET-IMPORTED tidak ada kunci aktif]
+NVS gagal di kunci kedua                     file=ADA  | [E-CFG-SECRET NVS gagal untuk wifi2_pass (baris 2): 0x1105. Kunci sebelumnya sudah tertulis, file dibiarkan]
+
+HASIL: 21 lulus, 0 gagal
+
+#### F7 (board_adapter_present A dan B)
+A vmon=0: present=1, note=1 [vmon=0: adaptor tidak bisa dideteksi, dianggap ada]
+A vmon=1: 3900 mV -> lepas, 5050 mV -> ada, pembagi tidak ada -> ada. note total=1
+HASIL A: LULUS
+B vmon=0: present=1, note=1 [varian B tanpa pemantau tegangan: adaptor tidak bisa dideteksi, dianggap ada]
+HASIL B: LULUS
+
+#### CONFIG.TXT kartu dibaca config.c varian ini (cfg harus sama dengan v1.0.4)
+  hw=A node=N01 run=full cfg=8f758470 errors=0 servo=1 aim=2028/2450/550 mq_off_mv=0
+
+#### F1 (simulasi tangkapan IR terhadap file di kartu)
+Sumber: a03fw_A/main/core/irraw.c
+      4 frame, selesai=0: [11 dur, 4.8 ms, jeda 0.0] [131 dur, 79.1 ms, jeda 25.2] [131 dur, 74.9 ms, jeda 35.6] [307 dur, 162.5 ms, jeda 35.6, ditunggu]
+  DAIKIN/COOL_25.TXT     file 583 durasi -> tertangkap 583 (identik dengan file)
+      4 frame, selesai=0: [11 dur, 4.7 ms, jeda 0.0] [131 dur, 78.4 ms, jeda 29.4] [131 dur, 74.1 ms, jeda 29.4] [307 dur, 160.5 ms, jeda 29.4, ditunggu]
+  DAIKINLIB/COOL_25.TXT  file 583 durasi -> tertangkap 583 (identik dengan file)
+      1 frame, selesai=0: [271 dur, 403.1 ms, jeda 0.0]
+  PANASONIC/COOL_25.TXT  file 271 durasi -> tertangkap 271 (identik dengan file)
+      4 frame, selesai=0: [11 dur, 4.8 ms, jeda 0.0] [131 dur, 79.1 ms, jeda 25.2] [131 dur, 74.9 ms, jeda 35.6] [307 dur, 160.8 ms, jeda 35.6, ditunggu]
+  DAIKIN/OFF.TXT         file 583 durasi -> tertangkap 583 (identik dengan file)
+
+  Jendela ir_merge_ms=500 (cara handover 6.6) juga menangkap utuh:
+      4 frame, selesai=0: [11 dur, 4.8 ms, jeda 0.0] [131 dur, 79.1 ms, jeda 25.2] [131 dur, 74.9 ms, jeda 35.6] [307 dur, 162.5 ms, jeda 35.6]
+  DAIKIN merge 500 -> 583
+
+  Dua tekanan Daikin berjarak 600 ms: harus jadi dua tangkapan terpisah:
+      4 frame, selesai=0: [11 dur, 4.8 ms, jeda 0.0] [131 dur, 79.1 ms, jeda 25.2] [131 dur, 74.9 ms, jeda 35.6] [307 dur, 162.5 ms, jeda 35.6, ditunggu]
+      4 frame, selesai=0: [11 dur, 4.8 ms, jeda 0.0] [131 dur, 79.1 ms, jeda 25.2] [131 dur, 74.9 ms, jeda 35.6] [307 dur, 162.5 ms, jeda 35.6, ditunggu]
+  tangkapan 1: 583, tangkapan 2: 583
+
+  Frame kedua mulai 300 ms setelah frame pertama (di luar jendela 150 ms): tidak digabung:
+      1 frame, selesai=0: [5 dur, 15.2 ms, jeda 0.0]
+      1 frame, selesai=0: [5 dur, 16.3 ms, jeda 0.0]
+  tangkapan 1: 5, tangkapan 2: 5
+
+  Frame kedua mulai 185 ms setelah frame pertama (tepat setelah jendela, tertangkap saat pin dipantau): digabung dan ditandai:
+  15 durasi, 2 frame, late=1
+
+  Panasonic (403 ms) mulai 900 ms setelah capture dipasang (timeout awal 1000 ms):
+      1 frame, selesai=0: [271 dur, 403.1 ms, jeda 0.0, ditunggu]
+  tertangkap 271
+
+  Tidak ada sinyal: timeout tanpa menunggu lebih dari 1000 + 25 ms:
+  hasil -1, waktu 1025.0 ms
+
+HASIL: 10 lulus, 0 gagal
+
+#### F1 pembanding: irraw.c v1.0.4
+Sumber: a03fw_A_v1.0.4/main/core/irraw.c
+  DAIKIN/COOL_25.TXT     file 583 durasi -> tertangkap 275
+  DAIKINLIB/COOL_25.TXT  file 583 durasi -> tertangkap 275
+  PANASONIC/COOL_25.TXT  file 271 durasi -> tertangkap 271 (identik dengan file)
+  DAIKIN/OFF.TXT         file 583 durasi -> tertangkap 275
+
+================ varian B ================
+#### R0 + R1 (actuate.c)
+== R0: field tidak didukung ==
+cool 25 biasa                                  -> {"node":"N01","ac":"AC1","id":"r0a","ts":"2026-10-27T10:00:00Z","state":"sent_unverified","reason":"expect_none","ac_state":"commanded"}
+cool 25 + fan                                  -> {"node":"N01","ac":"AC1","id":"r0b","ts":"2026-10-27T10:00:00Z","state":"rejected","reason":"unsupported_field","field":"fan","ac_state":"commanded"}
+metadata source (di depan)                     -> {"node":"N01","ac":"AC2","id":"r0c","ts":"2026-10-27T10:00:00Z","state":"rejected","reason":"unsupported_field","field":"source","ac_state":"unknown"}
+off + swing_v                                  -> {"node":"N01","ac":"AC4","id":"r0d","ts":"2026-10-27T10:00:00Z","state":"rejected","reason":"unsupported_field","field":"swing_v","ac_state":"unknown"}
+kunci non-ASCII                                -> {"node":"N01","ac":"AC4","id":"r0e","ts":"2026-10-27T10:00:00Z","state":"rejected","reason":"unsupported_field","field":"kipas??","ac_state":"unknown"}
+kunci 36 karakter dipotong 24                  -> {"node":"N01","ac":"AC4","id":"r0f","ts":"2026-10-27T10:00:00Z","state":"rejected","reason":"unsupported_field","field":"abcdefghijklmnopqrstuvwx","ac_state":"unknown"}
+kunci berisi kutip dan backslash               -> {"node":"N01","ac":"AC4","id":"r0g","ts":"2026-10-27T10:00:00Z","state":"rejected","reason":"unsupported_field","field":"a\"b\\c","ac_state":"unknown"}
+kunci kosong                                   -> {"node":"N01","ac":"AC4","id":"r0h","ts":"2026-10-27T10:00:00Z","state":"rejected","reason":"unsupported_field","field":"","ac_state":"unknown"}
+id tidak sah + fan -> bad_id dulu              -> {"node":"N01","ac":"AC4","id":"bad id!","ts":"2026-10-27T10:00:00Z","state":"rejected","reason":"bad_id","ac_state":"unknown"}
+tanpa id + fan -> bad_format                   -> {"node":"N01","ac":"AC4","id":"","ts":"2026-10-27T10:00:00Z","state":"rejected","reason":"bad_format","ac_state":"unknown"}
+root array -> bad_format                       -> {"node":"N01","ac":"AC4","id":"","ts":"2026-10-27T10:00:00Z","state":"rejected","reason":"bad_format","ac_state":"unknown"}
+enam kunci lengkap (expect cool, tanpa grille) -> {"node":"N01","ac":"AC4","id":"r0j","ts":"2026-10-27T10:00:00Z","state":"sent_unverified","reason":"no_grille","ac_state":"commanded"}
+id yang tadi ditolak dipakai ulang -> duplicate -> {"node":"N01","ac":"AC4","id":"r0b","ts":"2026-10-27T10:00:00Z","state":"duplicate","prev":"rejected","ac_state":"commanded"}
+setpoint pecahan tetap bad_format              -> {"node":"N01","ac":"AC4","id":"r0k","ts":"2026-10-27T10:00:00Z","state":"rejected","reason":"bad_format","ac_state":"commanded"}
+Panasonic off tetap unsupported_state          -> {"node":"N01","ac":"AC1","id":"r0l","ts":"2026-10-27T10:00:00Z","state":"rejected","reason":"unsupported_state","ac_state":"commanded"}
+
+== R1: 12 perintah sekaligus, actuate belum sempat mengambil ==
+di antrean 8, ack queue_full lewat enqueue 4
+  enqueue: {"node":"N01","ac":"AC4","id":"q08","ts":"2026-10-27T10:00:00Z","state":"rejected","reason":"queue_full","ac_state":"commanded"}
+  enqueue: {"node":"N01","ac":"AC1","id":"q09","ts":"2026-10-27T10:00:00Z","state":"rejected","reason":"queue_full","ac_state":"commanded"}
+  enqueue: {"node":"N01","ac":"AC2","id":"q10","ts":"2026-10-27T10:00:00Z","state":"rejected","reason":"queue_full","ac_state":"unknown"}
+  enqueue: {"node":"N01","ac":"AC4","id":"q11","ts":"2026-10-27T10:00:00Z","state":"rejected","reason":"queue_full","ac_state":"commanded"}
+
+== R1: id queue_full dipakai ulang setelah antrean kosong -> diproses (tidak duplicate) ==
+q11 dikirim ulang                              -> {"node":"N01","ac":"AC2","id":"q11","ts":"2026-10-27T10:00:00Z","state":"sent_unverified","reason":"expect_none","ac_state":"commanded"}
+
+== R1: antrean penuh, id tidak sah / payload terlalu panjang ==
+  enqueue: {"node":"N01","ac":"AC1","id":"","ts":"2026-10-27T10:00:00Z","state":"rejected","reason":"queue_full","ac_state":"commanded"}
+  enqueue: {"node":"N01","ac":"AC2","id":"","ts":"2026-10-27T10:00:00Z","state":"rejected","reason":"queue_full","ac_state":"commanded"}
+
+HASIL: 39 lulus, 0 gagal
+
+#### R2 (secret.c)
+templat kartu (semua baris ber-#)            file=hilang | [E-CFG-SECRET-IMPORTED tidak ada kunci aktif]
+dua kunci benar (CRLF)                       file=hilang | [E-CFG-SECRET-IMPORTED wifi1_pass mqtt_pass]
+satu baris salah (wifi2 7 karakter)          file=ADA  | [E-CFG-SECRET baris 2: wifi2_pass harus 8 sampai 63 karakter. Tidak ada yang diimpor, file dibiarkan]
+kunci salah ketik                            file=ADA  | [E-CFG-SECRET baris 4: kunci mqtt_pas tidak dikenal. Tidak ada yang diimpor, file dibiarkan]
+password di posisi kunci                     file=ADA  | [E-CFG-SECRET baris 1: kunci (tidak sah) tidak dikenal. Tidak ada yang diimpor, file dibiarkan]
+kunci ganda                                  file=ADA  | [E-CFG-SECRET baris 2: kunci wifi1_pass sudah ditulis di baris 1. Tidak ada yang diimpor, file dibiarkan]
+tanpa tanda =                                file=ADA  | [E-CFG-SECRET baris 1: tidak ada tanda =. Tidak ada yang diimpor, file dibiarkan]
+nilai kosong = hapus kunci                   file=hilang | [E-CFG-SECRET-IMPORTED mqtt_pass]
+BOM + komentar 300 karakter + kunci          file=hilang | [E-CFG-SECRET-IMPORTED wifi2_pass]
+UTF-16 LE dari Notepad                       file=ADA  | [E-CFG-SECRET file berisi byte NUL (disimpan sebagai UTF-16/Unicode?), simpan ulang sebagai UTF-8 atau ANSI. Tidak ada yang diimpor, file dibiarkan]
+file berisi nol semua (sisa NODEL)           file=hilang | [E-CFG-SECRET-IMPORTED tidak ada kunci aktif]
+file 5000 byte                               file=ADA  | [E-CFG-SECRET file lebih dari 4096 byte. Tidak ada yang diimpor, file dibiarkan]
+eap_pass 64 karakter                         file=ADA  | [E-CFG-SECRET baris 1: eap_pass harus 1 sampai 63 karakter. Tidak ada yang diimpor, file dibiarkan]
+mqtt_pass 95 karakter                        file=hilang | [E-CFG-SECRET-IMPORTED mqtt_pass]
+mqtt_pass 96 karakter                        file=ADA  | [E-CFG-SECRET baris 1: mqtt_pass harus 1 sampai 95 karakter. Tidak ada yang diimpor, file dibiarkan]
+file read-only (r+ dan remove gagal)         file=ADA  | [E-CFG-SECRET-IMPORTED wifi1_pass] [E-CFG-SECRET-NODEL remove gagal, errno 13 (Permission denied), isi TIDAK bisa ditimpa (atribut read-only?)]
+remove gagal, isi bisa ditimpa               file=ADA  | [E-CFG-SECRET-IMPORTED wifi1_pass] [E-CFG-SECRET-NODEL remove gagal, errno 13 (Permission denied), isi sudah ditimpa nol]
+boot berikutnya (file nol tersisa)           file=hilang | [E-CFG-SECRET-IMPORTED tidak ada kunci aktif]
+NVS gagal di kunci kedua                     file=ADA  | [E-CFG-SECRET NVS gagal untuk wifi2_pass (baris 2): 0x1105. Kunci sebelumnya sudah tertulis, file dibiarkan]
+
+HASIL: 21 lulus, 0 gagal
+
+#### F7 (board_adapter_present A dan B)
+A vmon=0: present=1, note=1 [vmon=0: adaptor tidak bisa dideteksi, dianggap ada]
+A vmon=1: 3900 mV -> lepas, 5050 mV -> ada, pembagi tidak ada -> ada. note total=1
+HASIL A: LULUS
+B vmon=0: present=1, note=1 [varian B tanpa pemantau tegangan: adaptor tidak bisa dideteksi, dianggap ada]
+HASIL B: LULUS
+
+#### CONFIG.TXT kartu dibaca config.c varian ini (cfg harus sama dengan v1.0.4)
+  hw=B node=N02 run=full cfg=de49ff78 errors=0 servo=1 aim=694/2306/1500 mq_off_mv=0
+
+#### F1 (simulasi tangkapan IR terhadap file di kartu)
+Sumber: a03fw_B/main/core/irraw.c
+      4 frame, selesai=0: [11 dur, 4.8 ms, jeda 0.0] [131 dur, 79.1 ms, jeda 25.2] [131 dur, 74.9 ms, jeda 35.6] [307 dur, 162.5 ms, jeda 35.6, ditunggu]
+  DAIKIN/COOL_25.TXT     file 583 durasi -> tertangkap 583 (identik dengan file)
+      4 frame, selesai=0: [11 dur, 4.7 ms, jeda 0.0] [131 dur, 78.4 ms, jeda 29.4] [131 dur, 74.1 ms, jeda 29.4] [307 dur, 160.5 ms, jeda 29.4, ditunggu]
+  DAIKINLIB/COOL_25.TXT  file 583 durasi -> tertangkap 583 (identik dengan file)
+      1 frame, selesai=0: [271 dur, 403.1 ms, jeda 0.0]
+  PANASONIC/COOL_25.TXT  file 271 durasi -> tertangkap 271 (identik dengan file)
+      4 frame, selesai=0: [11 dur, 4.8 ms, jeda 0.0] [131 dur, 79.1 ms, jeda 25.2] [131 dur, 74.9 ms, jeda 35.6] [307 dur, 160.8 ms, jeda 35.6, ditunggu]
+  DAIKIN/OFF.TXT         file 583 durasi -> tertangkap 583 (identik dengan file)
+
+  Jendela ir_merge_ms=500 (cara handover 6.6) juga menangkap utuh:
+      4 frame, selesai=0: [11 dur, 4.8 ms, jeda 0.0] [131 dur, 79.1 ms, jeda 25.2] [131 dur, 74.9 ms, jeda 35.6] [307 dur, 162.5 ms, jeda 35.6]
+  DAIKIN merge 500 -> 583
+
+  Dua tekanan Daikin berjarak 600 ms: harus jadi dua tangkapan terpisah:
+      4 frame, selesai=0: [11 dur, 4.8 ms, jeda 0.0] [131 dur, 79.1 ms, jeda 25.2] [131 dur, 74.9 ms, jeda 35.6] [307 dur, 162.5 ms, jeda 35.6, ditunggu]
+      4 frame, selesai=0: [11 dur, 4.8 ms, jeda 0.0] [131 dur, 79.1 ms, jeda 25.2] [131 dur, 74.9 ms, jeda 35.6] [307 dur, 162.5 ms, jeda 35.6, ditunggu]
+  tangkapan 1: 583, tangkapan 2: 583
+
+  Frame kedua mulai 300 ms setelah frame pertama (di luar jendela 150 ms): tidak digabung:
+      1 frame, selesai=0: [5 dur, 15.2 ms, jeda 0.0]
+      1 frame, selesai=0: [5 dur, 16.3 ms, jeda 0.0]
+  tangkapan 1: 5, tangkapan 2: 5
+
+  Frame kedua mulai 185 ms setelah frame pertama (tepat setelah jendela, tertangkap saat pin dipantau): digabung dan ditandai:
+  15 durasi, 2 frame, late=1
+
+  Panasonic (403 ms) mulai 900 ms setelah capture dipasang (timeout awal 1000 ms):
+      1 frame, selesai=0: [271 dur, 403.1 ms, jeda 0.0, ditunggu]
+  tertangkap 271
+
+  Tidak ada sinyal: timeout tanpa menunggu lebih dari 1000 + 25 ms:
+  hasil -1, waktu 1025.0 ms
+
+HASIL: 10 lulus, 0 gagal

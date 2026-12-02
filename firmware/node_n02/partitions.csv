@@ -1,0 +1,6 @@
+# Name,   Type, SubType, Offset,  Size
+# Flash 4 MB, satu aplikasi 3 MB, tanpa OTA (spesifikasi bagian 1). Sejak v1.0.4: partisi coredump 64 KB
+nvs,      data, nvs,     0x9000,  0x6000
+phy_init, data, phy,     0xf000,  0x1000
+factory,  app,  factory, 0x10000, 0x300000
+coredump, data, coredump, 0x310000, 0x10000
